@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ZeroFM — Free Live TV & Online Radio</title>
+<meta name="description" content="Watch free live TV and listen to online radio from around the world." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='.5' stop-color='%23818cf8'/%3E%3Cstop offset='1' stop-color='%23f472b6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%230b1020'/%3E%3Cpath d='M38 28v44l36-22z' fill='url(%23g)'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="orbs" aria-hidden="true">
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+  <div class="grid-overlay"></div>
+</div>
+
+<header class="navbar">
+  <a class="brand" href="#" aria-label="ZeroFM home">
+    <span class="brand-mark"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+    <span class="brand-name">Zero<em>FM</em></span>
+  </a>
+
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="searchInput" type="search" placeholder="Search channels, stations, countries..." autocomplete="off" spellcheck="false" />
+    <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
+  </div>
+
+  <div class="nav-actions">
+    <button class="btn btn-ghost" id="favBtn">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg>
+      Saved <span class="fav-count" id="favCount">0</span>
+    </button>
+    <button class="btn btn-glow" id="randomBtn">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+      Random
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <p class="hero-eyebrow">Free · No signup · No ads · Worldwide</p>
+    <h1 class="hero-title">Worldwide <span class="grad grad-a">Live TV</span> &amp; <span class="grad grad-b">Online Radio</span></h1>
+    <p class="hero-sub">Watch news, music, sports and culture from every corner of the planet — instantly in your browser.</p>
+    <div class="stats">
+      <div class="stat"><span id="statTv">0</span><label>TV Channels</label></div>
+      <div class="stat"><span id="statRadio">0</span><label>Radio Stations</label></div>
+      <div class="stat"><span id="statCountries">0</span><label>Countries</label></div>
+    </div>
+    <div class="mode-switch" role="tablist" aria-label="Content type">
+      <button class="mode-btn active" data-mode="tv" role="tab">
+        <span class="mode-ico">📺</span> TV <small>Live channels</small>
+      </button>
+      <button class="mode-btn" data-mode="radio" role="tab">
+        <span class="mode-ico">📻</span> Radio <small>Live stations</small>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="controls" id="controls">
+  <div class="control-left">
+    <div class="select-wrap">
+      <label for="countrySelect">Country</label>
+      <select id="countrySelect" aria-label="Filter by country"><option value="ALL">🌍 All Countries</option></select>
+    </div>
+    <div class="cat-scroll" id="catRow" aria-label="Category filter"></div>
+  </div>
+  <div class="control-right">
+    <span class="count-hint" id="resultCount"></span>
+    <button class="chip chip-saved" id="favFilterBtn" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 21s-7.5-4.7-9.7-8.5C.7 9.8 1.9 6 5 5.2c1.8-.5 3.6.1 4.7 1.5L12 9l2.3-2.3c1.1-1.4 2.9-2 4.7-1.5 3.1.8 4.3 4.6 2.7 7.3C19.5 16.3 12 21 12 21z"/></svg>
+      Saved
+    </button>
+  </div>
+</section>
+
+<main class="content">
+  <div class="grid" id="grid"></div>
+  <div class="skeleton-grid" id="skeletons" aria-hidden="true"></div>
+  <div class="empty" id="empty" hidden>
+    <div class="empty-emoji">🔎</div>
+    <h3>Nothing found</h3>
+    <p id="emptyMsg">Try a different search or country.</p>
+    <button class="btn btn-ghost" id="resetBtn">Reset filters</button>
+  </div>
+  <div class="load-wrap" id="loadWrap" hidden>
+    <button class="btn load-more" id="loadMoreBtn">Load more channels</button>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p class="footer-brand">Zero<em>FM</em></p>
+    <p>Free live TV &amp; online radio from around the world.</p>
+    <p class="footer-note">Streams are publicly available links maintained by the open-source community. We do not host any content.</p>
+    <p class="footer-credit">TV data by <a href="https://github.com/iptv-org/iptv" target="_blank" rel="noopener">iptv-org</a> · Radio data by <a href="https://www.radio-browser.info" target="_blank" rel="noopener">radio-browser.info</a></p>
+  </div>
+</footer>
+
+<div class="player-modal" id="playerModal" hidden>
+  <div class="player-card">
+    <div class="player-top">
+      <div class="player-id">
+        <img id="pLogo" alt="" />
+        <div class="player-id-text">
+          <span class="live-tag">● LIVE</span>
+          <h3 id="pName">—</h3>
+          <p id="pMeta">—</p>
+        </div>
+      </div>
+      <div class="player-actions">
+        <button class="btn-icon" id="pFav" title="Save to favorites" aria-label="Save to favorites">
+          <svg class="heart-o" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg>
+          <svg class="heart-f" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" stroke="none"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></svg>
+        </button>
+        <button class="btn-icon" id="pClose" title="Close" aria-label="Close player">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="video-shell" id="videoShell">
+      <video id="videoPlayer" controls playsinline></video>
+      <audio id="audioPlayer" preload="auto"></audio>
+      <div class="art" id="art" hidden>
+        <div class="art-disc">
+          <img id="artImg" alt="" />
+          <div class="art-glow"></div>
+        </div>
+        <div class="eq"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <div class="player-spinner" id="playerSpinner" hidden>
+        <div class="spinner"></div>
+        <span>Connecting to stream…</span>
+      </div>
+      <div class="player-error" id="playerError" hidden>
+        <div class="err-emoji">📡</div>
+        <h4>Stream unavailable</h4>
+        <p>This channel may be offline or restricted in your region. Try another one.</p>
+        <div class="err-actions">
+          <button class="btn btn-glow" id="pRandom">🎲 Try a random channel</button>
+          <button class="btn btn-ghost" id="pNext">Next channel →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="player-bar">
+      <span id="pQuality" class="p-chip">LIVE</span>
+      <span id="pStreamState" class="p-state">—</span>
+      <span id="pHint" class="p-hint">Press <kbd>Space</kbd> to play / pause</span>
+    </div>
+  </div>
+</div>
+
+<div class="now-playing" id="nowPlaying" hidden>
+  <img id="npLogo" alt="" />
+  <div class="np-text">
+    <strong id="npName">—</strong>
+    <span id="npMode"><span class="np-dot"></span> Playing</span>
+  </div>
+  <div class="np-bars"><span></span><span></span><span></span></div>
+  <button class="btn-icon" id="npOpen" title="Open player" aria-label="Open player">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+  </button>
+  <button class="btn-icon" id="npClose" title="Stop playback" aria-label="Stop playback">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+  </button>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
